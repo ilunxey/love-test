@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이름 궁합 테스트 ~,~</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffd9e6, #fff1f6);
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: #ff4f87;
+      font-size: 30px;
+    }
+
+    .sub-text {
+      margin: 0 0 24px;
+      color: #666;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #f4bfd0;
+      border-radius: 14px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #ff6e9f;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      background: #ff6e9f;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    button:hover {
+      background: #ff4f87;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: #fff5f8;
+      display: none;
+      text-align: center;
+    }
+
+    .pair {
+      font-size: 18px;
+      color: #444;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .score {
+      font-size: 46px;
+      font-weight: 800;
+      color: #ff4f87;
+      margin: 10px 0;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .result-desc {
+      color: #555;
+      line-height: 1.6;
+      font-size: 15px;
+      white-space: pre-line;
+    }
+
+    .extra-info {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #f0d4de;
+      color: #666;
+      font-size: 14px;
+      line-height: 1.7;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💘 이름 궁합 테스트</h1>
+    <p class="sub-text">
+      이름을 입력하면 두 사람의 궁합을 계산해줄게!<br />
+    </p>
+
+    <div class="input-group">
+      <input type="text" id="name1" placeholder="첫 번째 이름" />
+      <input type="text" id="name2" placeholder="두 번째 이름" />
+    </div>
+
+    <button onclick="checkCompatibility()">궁합 보기</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="pair" id="pairText"></div>
+      <div class="score" id="scoreText"></div>
+      <div class="result-title" id="typeText"></div>
+      <div class="result-desc" id="descText"></div>
+      <div class="extra-info" id="extraInfo"></div>
+    </div>
+  </div>
+
+  <script>
+    function makeHash(str) {
+      let hash = 0;
+
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) % 1000000007;
+      }
+
+      return hash;
+    }
+
+    function getCompatibilityScore(name1, name2) {
+      const combined = name1.trim() + "|" + name2.trim();
+      const hash = makeHash(combined);
+      return (hash % 50) + 50;
+    }
+
+    function getSubScore(name1, name2, label, min, range) {
+      const combined = name1.trim() + "|" + name2.trim() + "|" + label;
+      const hash = makeHash(combined);
+      return (hash % range) + min;
+    }
+
+    function getResultByScore(score) {
+      if (score >= 90) {
+        return {
+          title: "운명 과몰입 커플",
+          desc: "서로 강하게 끌리는 타입이군앙!\n사소하게 부딪혀도 다시 금방 가까워질 가능성이 높아!"
+        };
+      } else if (score >= 80) {
+        return {
+          title: "달달 안정형 커플",
+          desc: "분위기가 잘 맞고 편안한 조합이야\n둘이 완저니 오래 가겠다 >.<"
+        };
+      } else if (score >= 70) {
+        return {
+          title: "티격태격 애정형 커플",
+          desc: "가끔 부딪힐 수 있지만 정이 많이 가는 관계!\n은근히 서로를 제일 많이 찾는 거 같은데?"
+        };
+      } else if (score >= 60) {
+        return {
+          title: "노력 성장형 커플",
+          desc: "기본 궁합은 괜찮은데\n배려와 표현이 더해지면 훨씬 좋아질 수 잇서효!"
+        };
+      } else {
+        return {
+          title: "반전 가능성 커플",
+          desc: "점수는 낮게 나왔지만 결과가 전부는 아니얍 ㅠㅅㅜ\n오히려 이런 조합이 더 기억에 남기도 해 아마도?"
+        };
+      }
+    }
+
+    function checkCompatibility() {
+      const name1Input = document.getElementById("name1");
+      const name2Input = document.getElementById("name2");
+
+      const name1 = name1Input.value.trim();
+      const name2 = name2Input.value.trim();
+
+      if (!name1 || !name2) {
+        alert("이름 두 개를 모두 입력해줘");
+        return;
+      }
+
+      const score = getCompatibilityScore(name1, name2);
+      const result = getResultByScore(score);
+
+      const chatScore = getSubScore(name1, name2, "chat", 40, 60);
+      const chemistryScore = getSubScore(name1, name2, "chemistry", 40, 60);
+      const fightRecovery = getSubScore(name1, name2, "recovery", 40, 60);
+      const jealousyRisk = getSubScore(name1, name2, "jealousy", 1, 100);
+
+      document.getElementById("pairText").innerText = `${name1} ♥ ${name2}`;
+      document.getElementById("scoreText").innerText = `${score}%`;
+      document.getElementById("typeText").innerText = result.title;
+      document.getElementById("descText").innerText = result.desc;
+
+      document.getElementById("extraInfo").innerHTML = `
+        카톡 궁합: <strong>${chatScore}%</strong><br>
+        케미 지수: <strong>${chemistryScore}%</strong><br>
+        싸움 후 화해 확률: <strong>${fightRecovery}%</strong><br>
+        질투 유발 위험도: <strong>${jealousyRisk}%</strong>
+      `;
+
+      document.getElementById("resultBox").style.display = "block";
+    }
+  </script>
+</body>
+</html>
